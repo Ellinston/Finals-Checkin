@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+.env*
+!.env.example
+*.log
+app/data/
+HTML记录/
+__pycache__/
+*.bak

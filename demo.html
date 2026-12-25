@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>星图练习 · 期末学习记录</title>
+<style>
+:root {
+  --paper: #f4f1ea;
+  --card: #fffdf9;
+  --ink: #26302b;
+  --muted: #7c827c;
+  --line: #d9d6cd;
+  --line-strong: #bdb9ae;
+  --unrecorded: #e3e5e6;
+  --outside: #f7f5f0;
+  --exam: #b94a3e;
+  --marker: #f2bd6b;
+  --marker-ink: #4a2b06;
+  --serif: "Songti SC", "STSong", "SimSun", serif;
+  --sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
+    "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 2%, rgba(196, 215, 196, 0.34), transparent 28rem),
+    radial-gradient(circle at 92% 18%, rgba(226, 203, 173, 0.28), transparent 26rem),
+    var(--paper);
+  font-family: var(--sans);
+  line-height: 1.55;
+}
+
+.page {
+  width: min(980px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 56px 0 48px;
+}
+
+.hero {
+  padding: 6px 4px 28px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #6f766f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--ink);
+  display: inline-block;
+}
+
+h1 {
+  margin: 15px 0 12px;
+  font-family: var(--serif);
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  color: #60675f;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border: 1px solid rgba(185, 74, 62, 0.34);
+  border-radius: 999px;
+  background: rgba(185, 74, 62, 0.07);
+  color: var(--exam);
+  font-weight: 700;
+}
+
+.exam-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--exam);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 20px 4px 26px;
+  color: #5b625b;
+  font-size: 13px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  border: 1px solid rgba(38, 48, 43, 0.12);
+  display: inline-block;
+}
+
+.legend .hint {
+  margin-left: auto;
+  color: #8a8f88;
+  font-size: 12px;
+}
+
+.month {
+  margin: 0 0 30px;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 16px 38px rgba(67, 62, 49, 0.06);
+}
+
+.month-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 2px 14px;
+}
+
+.month-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 23px;
+  letter-spacing: 0.03em;
+}
+
+.month-head .month-en {
+  color: #a0a39c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.calendar-wrap {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+table.calendar {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: #fffefb;
+}
+
+.calendar th {
+  height: 34px;
+  padding: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
+  background: #f1efe9;
+  color: #737970;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.calendar th:last-child { border-right: 0; }
+
+.calendar td {
+  position: relative;
+  height: 92px;
+  padding: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.calendar tr:last-child td { border-bottom: 0; }
+.calendar td:last-child { border-right: 0; }
+
+.day {
+  position: relative;
+  height: 100%;
+  min-height: 92px;
+  padding: 9px 10px 8px;
+}
+
+.date-number {
+  display: block;
+  color: #59615a;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+td.blank {
+  background:
+    linear-gradient(135deg, rgba(244, 241, 234, 0.62), rgba(255, 253, 249, 0.9));
+}
+
+td.outside { background: var(--outside); }
+td.outside .date-number { color: #b0aca1; font-weight: 500; }
+
+td.unrecorded {
+  background: var(--unrecorded);
+}
+td.unrecorded .date-number { color: #646a6b; }
+
+td.recorded {
+  transition: filter 0.14s ease, transform 0.14s ease;
+}
+
+td.recorded .day {
+  cursor: pointer;
+  outline: none;
+}
+
+td.recorded:hover,
+td.recorded:focus-within {
+  filter: saturate(1.04) brightness(0.985);
+}
+
+td.recorded:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px rgba(38, 48, 43, 0.55);
+}
+
+td.recorded:focus-visible .day {
+  box-shadow: inset 0 0 0 3px rgba(38, 48, 43, 0.55);
+  border-radius: 2px;
+}
+
+.hours {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.hours small {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  opacity: 0.58;
+}
+
+.has-note::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  bottom: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+/* Date markers (exams / milestones). Orange is intentional and takes
+   precedence over the mood background; a thin strip keeps the mood color. */
+td.marked {
+  background: var(--marker);
+  color: var(--marker-ink);
+}
+
+td.marked .marker-label {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 29px;
+  max-height: 28px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+}
+
+td.marked .hours {
+  bottom: 7px;
+  font-size: 21px;
+}
+
+td.marked .mood-strip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--mood-color, transparent);
+}
+
+td.marker-only .marker-label {
+  top: 36px;
+  bottom: 8px;
+  max-height: none;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+td.marker-only .marker-symbol {
+  justify-content: center;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.exam-mark {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--exam);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+td.exam-day { box-shadow: inset 0 0 0 2px rgba(185, 74, 62, 0.58); }
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 4px 4px 0;
+  color: #91958e;
+  font-size: 12px;
+}
+
+.footer .foot-note { text-align: right; }
+
+/* ---- detail dialog ---- */
+.modal[hidden] { display: none; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(29, 35, 31, 0.36);
+  backdrop-filter: blur(3px);
+}
+
+.modal-card {
+  position: relative;
+  width: min(420px, calc(100vw - 32px));
+  padding: 26px 26px 24px;
+  border: 1px solid rgba(38, 48, 43, 0.12);
+  border-radius: 18px;
+  background: #fffdf9;
+  box-shadow: 0 28px 70px rgba(23, 29, 25, 0.24);
+  animation: pop 0.16s ease-out;
+}
+
+@keyframes pop {
+  from { transform: translateY(8px) scale(0.985); }
+  to { transform: translateY(0) scale(1); }
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0eee8;
+  color: #5f665f;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover { background: #e6e3da; }
+
+.modal-kicker {
+  color: #8b9088;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.modal-date {
+  margin: 7px 0 18px;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.modal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.emotion-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.modal-hours {
+  color: #3e4740;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-desc {
+  margin: 0;
+  padding-top: 15px;
+  border-top: 1px solid #e7e3da;
+  color: #4f574f;
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.modal-desc.is-empty { color: #9a9e97; }
+
+body.modal-open { overflow: hidden; }
+
+@media (max-width: 720px) {
+  .page { width: calc(100% - 24px); padding-top: 26px; }
+  .hero { padding-bottom: 20px; }
+  .legend { gap: 8px 12px; padding: 16px 2px 18px; }
+  .legend .hint { width: 100%; margin-left: 0; }
+  .month { padding: 14px 12px 12px; border-radius: 14px; }
+  .month-head h2 { font-size: 19px; }
+  .calendar th { height: 28px; letter-spacing: 0.04em; }
+  .calendar td, .day { height: 68px; min-height: 68px; }
+  .day { padding: 7px 7px 6px; }
+  .hours { left: 7px; bottom: 7px; font-size: 18px; }
+  .hours small { font-size: 9px; }
+  .date-number { font-size: 11px; }
+  .exam-mark { top: 5px; right: 5px; font-size: 8px; padding: 1px 4px; }
+  .has-note::after { right: 7px; bottom: 8px; width: 5px; height: 5px; }
+  td.marked .marker-label {
+    left: 7px; right: 7px; top: 22px; max-height: 21px; font-size: 9px;
+  }
+  td.marked .hours { bottom: 6px; font-size: 16px; }
+  td.marker-only .marker-label {
+    top: 24px; bottom: 6px; font-size: 10.5px;
+  }
+  td.marker-only .marker-symbol { font-size: 20px; }
+  td.marked .mood-strip { width: 3px; }
+  .footer { display: block; }
+  .footer .foot-note { text-align: left; margin-top: 4px; }
+}
+
+@media print {
+  body { background: #fff; }
+  .page { width: 100%; padding: 0; }
+  .month { break-inside: avoid; box-shadow: none; }
+  .legend .hint { display: none; }
+  .modal { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <div class="eyebrow">期末学习记录</div>
+    <h1>星图练习</h1>
+    <div class="meta">
+      <span>2030-01-07 — 2030-01-13</span>
+      <span>7 天</span>
+      <span class="exam-pill">考试日 2030-01-12</span>
+    </div>
+  </header>
+
+  <div class="legend"><span class="legend-item"><i class="swatch" style="background:#dcc7f3"></i>🎇 藤紫 · 高光时刻</span><span class="legend-item"><i class="swatch" style="background:#b9e4c9"></i>🐱 森林绿 · 轻松</span><span class="legend-item"><i class="swatch" style="background:#bfdaf3"></i>🌌 星空蓝 · 平静</span><span class="legend-item"><i class="swatch" style="background:#f4d0a2"></i>🪫 泥土黄 · 低电量</span><span class="legend-item"><i class="swatch" style="background:#f1b9b9"></i>🔥 过载红 · 焦躁</span><span class="legend-item"><i class="swatch" style="background:#e3e5e6"></i>未记录</span><span class="legend-item"><span class="exam-mark" style="position:static;padding:2px 6px">考试</span>考试日</span><span class="hint">点击有学习时长的日期，查看当天文字描述</span></div>
+
+  
+    <section class="month" aria-label="2030年1月">
+      <div class="month-head">
+        <h2>2030年1月</h2>
+        <span class="month-en">January 2030</span>
+      </div>
+      <div class="calendar-wrap">
+        <table class="calendar">
+          <thead><tr><th scope="col">一</th><th scope="col">二</th><th scope="col">三</th><th scope="col">四</th><th scope="col">五</th><th scope="col">六</th><th scope="col">日</th></tr></thead>
+          <tbody>
+            <tr><td class="blank"></td><td class="outside"><div class="day"><span class="date-number">1</span></div></td><td class="outside"><div class="day"><span class="date-number">2</span></div></td><td class="outside"><div class="day"><span class="date-number">3</span></div></td><td class="outside"><div class="day"><span class="date-number">4</span></div></td><td class="outside"><div class="day"><span class="date-number">5</span></div></td><td class="outside"><div class="day"><span class="date-number">6</span></div></td></tr><tr><td class="unrecorded"><div class="day"><span class="date-number">7</span></div></td><td class="recorded has-note" style="background:#b9e4c9;color:#173b26" data-date="2030-01-08" data-time="1.5" data-emoji="🐱" data-color-name="森林绿" data-emotion="轻松" data-bg="#b9e4c9" data-ink="#173b26" data-description="画完第一张星图" tabindex="0" role="button" aria-label="2030-01-08，1.5 小时，轻松，描述：画完第一张星图" title="1.5 小时 · 森林绿 · 轻松
+画完第一张星图"><div class="day has-note"><span class="date-number">8</span><span class="hours">1.5<small>h</small></span></div></td><td class="unrecorded"><div class="day"><span class="date-number">9</span></div></td><td class="unrecorded"><div class="day"><span class="date-number">10</span></div></td><td class="unrecorded"><div class="day"><span class="date-number">11</span></div></td><td class="unrecorded exam-day"><div class="day"><span class="date-number">12</span><span class="exam-mark">考试</span></div></td><td class="unrecorded"><div class="day"><span class="date-number">13</span></div></td></tr><tr><td class="outside"><div class="day"><span class="date-number">14</span></div></td><td class="outside"><div class="day"><span class="date-number">15</span></div></td><td class="outside"><div class="day"><span class="date-number">16</span></div></td><td class="outside"><div class="day"><span class="date-number">17</span></div></td><td class="outside"><div class="day"><span class="date-number">18</span></div></td><td class="outside"><div class="day"><span class="date-number">19</span></div></td><td class="outside"><div class="day"><span class="date-number">20</span></div></td></tr><tr><td class="outside"><div class="day"><span class="date-number">21</span></div></td><td class="outside"><div class="day"><span class="date-number">22</span></div></td><td class="outside"><div class="day"><span class="date-number">23</span></div></td><td class="outside"><div class="day"><span class="date-number">24</span></div></td><td class="outside"><div class="day"><span class="date-number">25</span></div></td><td class="outside"><div class="day"><span class="date-number">26</span></div></td><td class="outside"><div class="day"><span class="date-number">27</span></div></td></tr><tr><td class="outside"><div class="day"><span class="date-number">28</span></div></td><td class="outside"><div class="day"><span class="date-number">29</span></div></td><td class="outside"><div class="day"><span class="date-number">30</span></div></td><td class="outside"><div class="day"><span class="date-number">31</span></div></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+
+  <footer class="footer">
+    <span>记录周期：星图练习</span>
+    <span class="foot-note">本地生成 · 单个 HTML 文件即可查看与分享</span>
+  </footer>
+</main>
+
+<div class="modal" id="detail-modal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detail-date">
+    <button class="modal-close" type="button" aria-label="关闭">×</button>
+    <div class="modal-kicker">当天记录</div>
+    <div class="modal-date" id="detail-date"></div>
+    <div class="modal-row">
+      <span class="emotion-pill" id="detail-emotion"></span>
+      <span class="modal-hours" id="detail-hours"></span>
+    </div>
+    <p class="modal-desc" id="detail-description"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById('detail-modal');
+  if (!modal) return;
+
+  const dateEl = document.getElementById('detail-date');
+  const emotionEl = document.getElementById('detail-emotion');
+  const hoursEl = document.getElementById('detail-hours');
+  const descEl = document.getElementById('detail-description');
+  const closeBtn = modal.querySelector('.modal-close');
+  let activeCell = null;
+
+  function dateLabel(iso) {
+    const parts = iso.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return iso;
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const weeks = ['星期日', '星期一', '星期二', '星期三', '星期四',
+                   '星期五', '星期六'];
+    return `${parts[0]}年${parts[1]}月${parts[2]}日 · ${weeks[d.getDay()]}`;
+  }
+
+  function openModal(cell) {
+    activeCell = cell;
+    dateEl.textContent = dateLabel(cell.dataset.date);
+    emotionEl.textContent = `${cell.dataset.emoji} ${cell.dataset.colorName} · ${cell.dataset.emotion}`;
+    emotionEl.style.backgroundColor = cell.dataset.bg;
+    emotionEl.style.color = cell.dataset.ink;
+    hoursEl.textContent = `${cell.dataset.time} 小时`;
+    const text = cell.dataset.description || '';
+    descEl.textContent = text || '没有填写文字描述';
+    descEl.classList.toggle('is-empty', !text);
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    closeBtn.focus();
+  }
+
+  function closeModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (activeCell) activeCell.focus();
+    activeCell = null;
+  }
+
+  document.querySelectorAll('td.recorded').forEach((cell) => {
+    cell.addEventListener('click', () => openModal(cell));
+    cell.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openModal(cell);
+      }
+    });
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  modal.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeModal();
+  });
+})();
+</script>
+</body>
+</html>
