@@ -370,7 +370,7 @@ td.exam-day { box-shadow: inset 0 0 0 2px rgba(185, 74, 62, 0.58); }
 
 .footer .foot-note { text-align: right; }
 
-/* ---- detail dialog ---- */
+/* ---- detail dialog: study receipt ---- */
 .modal[hidden] { display: none; }
 
 .modal {
@@ -379,103 +379,221 @@ td.exam-day { box-shadow: inset 0 0 0 2px rgba(185, 74, 62, 0.58); }
   z-index: 20;
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: 22px 16px;
   overflow: auto;
 }
 
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(29, 35, 31, 0.36);
-  backdrop-filter: blur(3px);
+  background: rgba(24, 22, 18, 0.52);
+  backdrop-filter: blur(5px);
 }
 
-.modal-card {
+.receipt-stage {
   position: relative;
-  width: min(420px, calc(100vw - 32px));
-  padding: 26px 26px 24px;
-  border: 1px solid rgba(38, 48, 43, 0.12);
-  border-radius: 18px;
-  background: #fffdf9;
-  box-shadow: 0 28px 70px rgba(23, 29, 25, 0.24);
-  animation: pop 0.16s ease-out;
+  animation: receipt-in 0.38s cubic-bezier(0.22, 0.9, 0.32, 1) both;
 }
 
-@keyframes pop {
-  from { transform: translateY(8px) scale(0.985); }
-  to { transform: translateY(0) scale(1); }
+@keyframes receipt-in {
+  from { transform: translateY(18px) rotate(-1.1deg); opacity: 0; }
+  to { transform: translateY(0) rotate(0deg); opacity: 1; }
 }
 
-.modal-close {
+.receipt {
+  --rc-paper: #f6f3eb;
+  --rc-ink: #242320;
+  --rc-muted: #77736b;
+  --rc-line: #a8a399;
+  --rc-mono: "IBM Plex Mono", "Space Mono", "Courier New", "Consolas", monospace;
+  --rc-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  position: relative;
+  width: min(340px, calc(100vw - 44px));
+  color: var(--rc-ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E") repeat,
+    repeating-linear-gradient(93deg, transparent 0 52px, rgba(36, 35, 32, 0.022) 52px 53px),
+    linear-gradient(177deg, rgba(255, 255, 255, 0.42), rgba(36, 35, 32, 0.035)),
+    var(--rc-paper);
+  box-shadow:
+    0 1px 2px rgba(36, 35, 32, 0.1),
+    0 10px 24px rgba(36, 35, 32, 0.16),
+    0 26px 56px rgba(20, 18, 14, 0.24);
+}
+
+/* thermal-paper torn edges (paper-colored sawteeth, offline inline SVG) */
+.rc-teeth {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: #f0eee8;
-  color: #5f665f;
-  font-size: 21px;
-  line-height: 1;
-  cursor: pointer;
+  left: 0;
+  right: 0;
+  height: 6px;
+  pointer-events: none;
 }
 
-.modal-close:hover { background: #e6e3da; }
+.rc-teeth-top {
+  top: -6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 6 L6 0 L12 6 Z' fill='%23f6f3eb'/%3E%3C/svg%3E") repeat-x;
+}
 
-.modal-kicker {
-  color: #8b9088;
+.rc-teeth-bottom {
+  bottom: -6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 0 L6 6 L12 0 Z' fill='%23f6f3eb'/%3E%3C/svg%3E") repeat-x;
+}
+
+.rc-body { padding: 30px 26px 24px; }
+
+.rc-emoji {
+  font-size: 56px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.rc-title {
+  margin: 16px 0 0;
+  font-family: var(--rc-mono);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-align: center;
+}
+
+.rc-subtitle {
+  margin-top: 8px;
+  color: var(--rc-muted);
+  font-family: var(--rc-serif);
+  font-size: 11.5px;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  text-align: center;
+}
+
+.rc-rule {
+  margin: 20px 2px;
+  border-top: 1px dashed var(--rc-line);
+}
+
+.rc-fields { margin: 0; }
+
+.rc-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4.5px 0;
+  font-family: var(--rc-mono);
+  font-size: 12.5px;
+}
+
+.rc-row dt {
+  color: var(--rc-muted);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.rc-row dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.rc-row-time dd {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.rc-note-head {
+  margin-bottom: 12px;
+  color: var(--rc-muted);
+  font-family: var(--rc-mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-align: center;
 }
 
-.modal-date {
-  margin: 7px 0 18px;
-  font-family: var(--serif);
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.modal-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.emotion-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.modal-hours {
-  color: #3e4740;
-  font-size: 15px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.modal-desc {
-  margin: 0;
-  padding-top: 15px;
-  border-top: 1px solid #e7e3da;
-  color: #4f574f;
+.rc-note {
+  margin: 0 2px;
+  font-family: var(--rc-serif);
   font-size: 14px;
-  line-height: 1.75;
+  line-height: 2;
+  text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.modal-desc.is-empty { color: #9a9e97; }
+.rc-note.is-long { text-align: left; }
+
+.rc-note.is-empty {
+  color: var(--rc-muted);
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+}
+
+.rc-barcode {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  height: 38px;
+  margin: 2px 0 8px;
+}
+
+.rc-barcode i {
+  display: block;
+  height: 100%;
+  background: var(--rc-ink);
+  opacity: 0.88;
+}
+
+.rc-no {
+  font-family: var(--rc-mono);
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  text-align: center;
+}
+
+.rc-thanks {
+  margin-top: 16px;
+  color: var(--rc-muted);
+  font-family: var(--rc-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  text-align: center;
+}
+
+.modal-close {
+  position: absolute;
+  top: -18px;
+  right: -14px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(246, 243, 235, 0.9);
+  color: #4a473f;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(20, 18, 14, 0.3);
+}
+
+.modal-close:hover { background: #fffdf7; }
 
 body.modal-open { overflow: hidden; }
+
+@media (max-width: 420px) {
+  .rc-body { padding: 24px 20px 20px; }
+  .rc-emoji { font-size: 48px; }
+  .rc-title { font-size: 17px; }
+  .modal-close { top: -14px; right: -6px; }
+}
 
 @media (max-width: 720px) {
   .page { width: calc(100% - 24px); padding-top: 26px; }
@@ -555,15 +673,32 @@ body.modal-open { overflow: hidden; }
 
 <div class="modal" id="detail-modal" hidden>
   <div class="modal-backdrop"></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detail-date">
+  <div class="receipt-stage">
     <button class="modal-close" type="button" aria-label="关闭">×</button>
-    <div class="modal-kicker">当天记录</div>
-    <div class="modal-date" id="detail-date"></div>
-    <div class="modal-row">
-      <span class="emotion-pill" id="detail-emotion"></span>
-      <span class="modal-hours" id="detail-hours"></span>
+    <div class="receipt" role="dialog" aria-modal="true" aria-labelledby="rc-title">
+      <span class="rc-teeth rc-teeth-top" aria-hidden="true"></span>
+      <div class="rc-body">
+        <!-- 顶部图形：第一版直接用当天心情 Emoji；后续可替换为手绘/线稿 SVG -->
+        <div class="rc-emoji" id="rc-emoji" aria-hidden="true"></div>
+        <h2 class="rc-title" id="rc-title">STUDY RECEIPT</h2>
+        <div class="rc-subtitle">期末周 · 学习记录</div>
+        <div class="rc-rule" aria-hidden="true"></div>
+        <dl class="rc-fields">
+          <div class="rc-row"><dt>DATE</dt><dd id="rc-date"></dd></div>
+          <div class="rc-row"><dt>DAY</dt><dd id="rc-day"></dd></div>
+          <div class="rc-row"><dt>MOOD</dt><dd id="rc-mood"></dd></div>
+          <div class="rc-row rc-row-time"><dt>STUDY TIME</dt><dd id="rc-time"></dd></div>
+        </dl>
+        <div class="rc-rule" aria-hidden="true"></div>
+        <div class="rc-note-head" aria-hidden="true">- DAILY NOTE -</div>
+        <p class="rc-note" id="rc-note"></p>
+        <div class="rc-rule" aria-hidden="true"></div>
+        <div class="rc-barcode" id="rc-barcode" aria-hidden="true"></div>
+        <div class="rc-no" id="rc-no"></div>
+        <div class="rc-thanks">THANK YOU FOR TODAY</div>
+      </div>
+      <span class="rc-teeth rc-teeth-bottom" aria-hidden="true"></span>
     </div>
-    <p class="modal-desc" id="detail-description"></p>
   </div>
 </div>
 
@@ -572,32 +707,60 @@ body.modal-open { overflow: hidden; }
   const modal = document.getElementById('detail-modal');
   if (!modal) return;
 
-  const dateEl = document.getElementById('detail-date');
-  const emotionEl = document.getElementById('detail-emotion');
-  const hoursEl = document.getElementById('detail-hours');
-  const descEl = document.getElementById('detail-description');
+  const emojiEl = document.getElementById('rc-emoji');
+  const dateEl = document.getElementById('rc-date');
+  const dayEl = document.getElementById('rc-day');
+  const moodEl = document.getElementById('rc-mood');
+  const timeEl = document.getElementById('rc-time');
+  const noteEl = document.getElementById('rc-note');
+  const barcodeEl = document.getElementById('rc-barcode');
+  const noEl = document.getElementById('rc-no');
   const closeBtn = modal.querySelector('.modal-close');
+  const DAYS_EN = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY',
+                   'THURSDAY', 'FRIDAY', 'SATURDAY'];
   let activeCell = null;
 
-  function dateLabel(iso) {
+  function parseDate(iso) {
     const parts = iso.split('-').map(Number);
-    if (parts.length !== 3 || parts.some(Number.isNaN)) return iso;
-    const d = new Date(parts[0], parts[1] - 1, parts[2]);
-    const weeks = ['星期日', '星期一', '星期二', '星期三', '星期四',
-                   '星期五', '星期六'];
-    return `${parts[0]}年${parts[1]}月${parts[2]}日 · ${weeks[d.getDay()]}`;
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+
+  function drawBarcode(seed) {
+    barcodeEl.textContent = '';
+    const bars = [];
+    bars.push(2, 1);
+    for (const ch of seed) {
+      const d = ch.charCodeAt(0);
+      bars.push((d % 3) + 1, 1, ((d >> 2) % 2) + 1, 2, ((d >> 1) % 3) + 1, 1);
+    }
+    bars.push(1, 2);
+    for (const width of bars) {
+      const bar = document.createElement('i');
+      bar.style.width = width + 'px';
+      bar.style.marginRight = '1px';
+      barcodeEl.appendChild(bar);
+    }
   }
 
   function openModal(cell) {
     activeCell = cell;
-    dateEl.textContent = dateLabel(cell.dataset.date);
-    emotionEl.textContent = `${cell.dataset.emoji} ${cell.dataset.colorName} · ${cell.dataset.emotion}`;
-    emotionEl.style.backgroundColor = cell.dataset.bg;
-    emotionEl.style.color = cell.dataset.ink;
-    hoursEl.textContent = `${cell.dataset.time} 小时`;
+    const iso = cell.dataset.date;
+    const d = parseDate(iso);
+    emojiEl.textContent = cell.dataset.emoji || '';
+    dateEl.textContent = d ? iso.replace(/-/g, '.') : iso;
+    dayEl.textContent = d ? DAYS_EN[d.getDay()] : '';
+    moodEl.textContent = `${cell.dataset.colorName} · ${cell.dataset.emotion}`;
+    timeEl.textContent = `${cell.dataset.time} HRS`;
     const text = cell.dataset.description || '';
-    descEl.textContent = text || '没有填写文字描述';
-    descEl.classList.toggle('is-empty', !text);
+    noteEl.textContent = text || '· 这天没有留下文字 ·';
+    noteEl.classList.toggle('is-empty', !text);
+    noteEl.classList.toggle('is-long', text.length > 24 || text.includes('\n'));
+    const serial = d
+      ? `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+      : iso;
+    drawBarcode(serial);
+    noEl.textContent = `NO. ${serial}`;
     modal.hidden = false;
     document.body.classList.add('modal-open');
     closeBtn.focus();
